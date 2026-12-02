@@ -11,6 +11,12 @@ test('Native host runtime errors use Thai copy for fork-owned messages',()=>{
  assert.doesNotMatch(source,/Multi-device sync configuration is not supported in remote SSH windows|Activity translation is disabled|Failed to send message to subagent/);
 });
 
+test('Beta AI loading phrases have Thai copy instead of English fallback',()=>{
+ const source=readFileSync('lib/native-beta-ai.js','utf8');
+ assert.match(source,/getNormalizedOptions\(\)\.language === 'th' \? pair\[2\] : uiText\(pair\[0\], pair\[1\]\)/);
+ for(const phrase of ['กำลังประมวลผลไอเดียถัดไป…','กำลังอ่านบริบทเพิ่มเติม…','กำลังร่างพรอมต์ถัดไปให้…']) assert.ok(source.includes(phrase),phrase);
+});
+
 test('Beta AI uses Thai when the runtime does not provide a language',()=>{
  const source=readFileSync('lib/native-beta-ai.js','utf8');
  assert.match(source,/language:\s*typeof raw\.language === 'string' && raw\.language\.trim\(\) \? raw\.language\.trim\(\) : 'th'/);
