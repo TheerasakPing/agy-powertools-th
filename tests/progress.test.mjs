@@ -48,6 +48,12 @@ test('progress reports detailed live phase for retrying, tool execution, thinkin
     assert.equal(classifyRetryReason('HTTP 503 Service Unavailable').code,'unavailable');
     assert.equal(classifyRetryReason('429 RESOURCE_EXHAUSTED').code,'rate-limit');
     assert.equal(classifyRetryReason('This service is not available in your region').code,'region');
+    assert.equal(classifyRetryReason('unexpected EOF').th, 'การเชื่อมต่อเครือข่ายขาดหาย (EOF)');
+    assert.equal(classifyRetryReason('timeout').th, 'หมดเวลารอการตอบกลับ');
+    assert.equal(classifyRetryReason('429 RESOURCE_EXHAUSTED').th, 'มีการจำกัดอัตราคำขอหรือโควตาไม่เพียงพอ (429)');
+    assert.equal(classifyRetryReason('HTTP 503 Service Unavailable').th, 'บริการต้นทางไม่พร้อมให้บริการ (503)');
+    assert.equal(classifyRetryReason('This service is not available in your region').th, 'พื้นที่หรือสิทธิ์การเข้าถึงถูกจำกัด');
+    assert.equal(classifyRetryReason('ECONNREFUSED').th, 'พร็อกซีหรือการเชื่อมต่อเครือข่ายผิดปกติ');
 
     // 1. Retrying via generation retryErrors while turn is still running
     const retryingTurn={stepIndexStart:10,status:'running',startedAtMs:1000,toolCalls:[]};
