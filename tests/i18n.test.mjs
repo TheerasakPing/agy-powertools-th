@@ -7,7 +7,7 @@ import{loadCustomI18n}from'../lib/native-host.mjs';
 
 test('Native host runtime errors use Thai copy for fork-owned messages',()=>{
  const source=readFileSync('lib/native-host.mjs','utf8');
- for(const message of ['ไม่รองรับการตั้งค่าซิงก์หลายอุปกรณ์ในหน้าต่าง SSH ระยะไกล','จำเป็นต้องระบุ sessionId','จำเป็นต้องระบุข้อความ prompt','ส่งข้อความไปยังเอเจนต์ย่อยไม่สำเร็จ','ไม่รองรับการลบเซสชัน','ปิดการแปลกิจกรรมอยู่']) assert.ok(source.includes(message),message);
+ for(const message of ['ไม่รองรับการตั้งค่าซิงก์หลายอุปกรณ์ในหน้าต่าง SSH ระยะไกล','จำเป็นต้องระบุ sessionId','จำเป็นต้องระบุข้อความ prompt','ส่งข้อความไปยังเอเจนต์ย่อยไม่สำเร็จ','ไม่รองรับการลบเซสชัน','ปิดการแปลกิจกรรมอยู่','ไฟล์ Custom CSS มีขนาดเกิน 256 KB','พาธ Custom CSS ต้องไม่ใช่ symbolic link','ไม่พบผู้ให้บริการ AI: ${providerId}','ข้อมูล Custom CSS ต้องเป็นข้อความ']) assert.ok(source.includes(message),message);
  assert.doesNotMatch(source,/Multi-device sync configuration is not supported in remote SSH windows|Activity translation is disabled|Failed to send message to subagent/);
 });
 
