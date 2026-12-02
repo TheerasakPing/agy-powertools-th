@@ -231,6 +231,7 @@ test('Thai is the first-run default while explicit system locale detection remai
 });
 
 test('detectSystemLanguage selects zh-CN, zh-TW, or en across BCP-47 and POSIX underscore locales (Issue #69)', () => {
+  assert.equal(detectSystemLanguage({ locale: '', env: {} }), 'th');
   assert.equal(detectSystemLanguage({ locale: 'zh-CN', env: {} }), 'zh-CN');
   assert.equal(detectSystemLanguage({ locale: 'zh-Hans-SG', env: {} }), 'zh-CN');
   assert.equal(detectSystemLanguage({ locale: 'zh-TW', env: {} }), 'zh-TW');
