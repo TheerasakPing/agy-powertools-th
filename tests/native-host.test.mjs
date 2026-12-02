@@ -173,7 +173,7 @@ test('CDP retries the hub probe before installing its binding and preserves loca
   initialized = false;
   await state.navigate();
   for (const method of fileMethods) {
-    assert.match((await state.rpc(`file.${method}`)).error, /正在识别文件所在的窗口/);
+    assert.match((await state.rpc(`file.${method}`)).error, /กำลังตรวจหาหน้าต่างที่มีไฟล์อยู่/);
   }
   initialized = true;
   assert.equal((await state.rpc('file.path')).path, state.localFile);
@@ -233,7 +233,7 @@ test('The long-paste binding saves lossless files inside PowerTools data with th
   assert.equal(await sendBinding('__agyPowertoolsHost', pasteMethod, { base64: 'dGVzdA==' }), undefined);
   assert.equal(await sendBinding(pasteBinding, 'file.path', { uri: pathToFileURL(localFile).href }), undefined);
   for (const invalid of ['', 'invalid!', 'YQ', 'YQ=\n', 'YR==', 'YWJ=']) {
-    assert.match((await sendBinding(pasteBinding, pasteMethod, { base64: invalid })).error, /无效/);
+    assert.match((await sendBinding(pasteBinding, pasteMethod, { base64: invalid })).error, /ไม่ถูกต้อง/);
   }
   const dir = join(dataDir, 'pasted-text');
   const file = await sendBinding(pasteBinding, pasteMethod, { base64, path: localFile });
@@ -245,7 +245,7 @@ test('The long-paste binding saves lossless files inside PowerTools data with th
   assert.equal(readFileSync(localFile, 'utf8'), 'sample');
 
   settings.pasteCollapse = false;
-  assert.match((await sendBinding(pasteBinding, pasteMethod, { base64: 'dGVzdA==' })).error, /长文本粘贴已关闭/);
+  assert.match((await sendBinding(pasteBinding, pasteMethod, { base64: 'dGVzdA==' })).error, /ปิดการวางข้อความยาวแล้ว/);
 });
 
 test('Saving pasted text prunes stale files and removes the oldest fresh files first when over budget', async t => {
@@ -288,6 +288,6 @@ test('Saving pasted text rejects a linked destination directory', async t => {
   mkdirSync(target);
   symlinkSync(target, join(dataDir, 'pasted-text'), 'junction');
 
-  assert.match((await sendBinding(pasteBinding, pasteMethod, { base64: 'dGVzdA==' })).error, /目录无效/);
+  assert.match((await sendBinding(pasteBinding, pasteMethod, { base64: 'dGVzdA==' })).error, /โฟลเดอร์ข้อความที่วางไม่ถูกต้อง/);
   assert.deepEqual(readdirSync(target), []);
 });

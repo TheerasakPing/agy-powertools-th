@@ -46,7 +46,7 @@ test('settings persist, merge safely, and reject unknown options without changin
     for (const weight of ['400',200,null,true]) assert.throws(()=>store.set({customFontWeight:weight}));
     const fontBefore = readFileSync(join(directory, 'settings.json'), 'utf8');
     for (const customFont of [null, true, 123, 'x'.repeat(129), 'Maple\nMono', 'Maple\u0000Mono', ...[';', '{', '}', '\\', '<', '>', '\u0085'].map(c => 'Font' + c)]) {
-      assert.throws(() => store.set({ customFont }), /设置/);
+      assert.throws(() => store.set({ customFont }), /(?:ตัวเลือกการตั้งค่า|รูปแบบการตั้งค่า)ไม่ถูกต้อง/);
       assert.equal(readFileSync(join(directory, 'settings.json'), 'utf8'), fontBefore);
     }
     store.set({ customFont: '' });
@@ -217,7 +217,7 @@ test('settings persist, merge safely, and reject unknown options without changin
     store.set({contextLimit:256000});assert.equal(store.get().contextLimit,256000);
     store.set({contextLimit:0});assert.equal(store.get().contextLimit,0);
     const before = readFileSync(join(directory, 'settings.json'), 'utf8');
-    for (const value of [{ compact: 'false' }, { pinOverview: 'yes' }, { pinOverview: 1 }, { turnMeta: 'yes' }, { userBubbleTint: 'yes' }, { userBubblePreset: 'neon' }, { userBubbleColor: 'red' }, { userBubbleColor: '#123;color:red' }, { userBubbleStrength: 5 }, { userBubbleStrength: 105 }, { userBubbleStrength: 20.5 }, { sessionSearch: 'yes' }, { sidebarFolderDrop: 'yes' }, { sidebarFolderDropPin: 'yes' }, { composerQuotaWindow: '1d' }, { composerQuotaWindow: true }, { composerQuotaHaloWindow: '1d' }, { composerQuotaHaloTone: 'neon' }, { composerIndicatorTone: 'mono' }, { composerIndicatorCompact: 'yes' }, { composerQuota: 1 }, { composerWorkingBeamSpeed: 20 }, { composerWorkingBeamSpeed: 205 }, { composerWorkingBeamSpeed: 100.5 }, { composerWorkingBeamSpeed: '100' }, { sidebarRunningBeam: 'yes' }, { sidebarRunningBeamPalette: 'quota' }, { sidebarRunningBeamStyle: 'pulse' }, { sidebarRunningBeamStyle: 'orbit' }, { sidebarRunningBeamStyle: 123 }, { sidebarRunningBeamSpeed: 20 }, { sidebarRunningBeamSpeed: 205 }, { sidebarRunningBeamSpeed: 100.5 }, { sidebarRunningBeamSpeed: '100' }, { sidebarHideNativeSpinner: 1 }, { sidebarRunningGroup: 'on' }, { sidebarRunningGroupKeepUnread: 'on' }, { unknown: true }, { toString: false }, {language:'invalid'}, {overviewRange:'custom'}, {overviewRange:'invalid'}, {pricingMode:'batch'}, {pricingMode:true}, {tokenUnit:'metric'}, {tokenUnit:1}, {currency:'ZZZ'}, {currency:'cny'}, {cnyRate:7.2}, {accountViewMode:'grid'}, {accountQuotaWindow:'1h'}, {proxyUrl:'ftp://127.0.0.1:21'}, {proxyUrl:'http://127.0.0.1:7897;calc'}, {proxyBypass:'localhost"bad'}, {contextLimit:999999}, []]) assert.throws(() => store.set(value), /设置/);
+    for (const value of [{ compact: 'false' }, { pinOverview: 'yes' }, { pinOverview: 1 }, { turnMeta: 'yes' }, { userBubbleTint: 'yes' }, { userBubblePreset: 'neon' }, { userBubbleColor: 'red' }, { userBubbleColor: '#123;color:red' }, { userBubbleStrength: 5 }, { userBubbleStrength: 105 }, { userBubbleStrength: 20.5 }, { sessionSearch: 'yes' }, { sidebarFolderDrop: 'yes' }, { sidebarFolderDropPin: 'yes' }, { composerQuotaWindow: '1d' }, { composerQuotaWindow: true }, { composerQuotaHaloWindow: '1d' }, { composerQuotaHaloTone: 'neon' }, { composerIndicatorTone: 'mono' }, { composerIndicatorCompact: 'yes' }, { composerQuota: 1 }, { composerWorkingBeamSpeed: 20 }, { composerWorkingBeamSpeed: 205 }, { composerWorkingBeamSpeed: 100.5 }, { composerWorkingBeamSpeed: '100' }, { sidebarRunningBeam: 'yes' }, { sidebarRunningBeamPalette: 'quota' }, { sidebarRunningBeamStyle: 'pulse' }, { sidebarRunningBeamStyle: 'orbit' }, { sidebarRunningBeamStyle: 123 }, { sidebarRunningBeamSpeed: 20 }, { sidebarRunningBeamSpeed: 205 }, { sidebarRunningBeamSpeed: 100.5 }, { sidebarRunningBeamSpeed: '100' }, { sidebarHideNativeSpinner: 1 }, { sidebarRunningGroup: 'on' }, { sidebarRunningGroupKeepUnread: 'on' }, { unknown: true }, { toString: false }, {language:'invalid'}, {overviewRange:'custom'}, {overviewRange:'invalid'}, {pricingMode:'batch'}, {pricingMode:true}, {tokenUnit:'metric'}, {tokenUnit:1}, {currency:'ZZZ'}, {currency:'cny'}, {cnyRate:7.2}, {accountViewMode:'grid'}, {accountQuotaWindow:'1h'}, {proxyUrl:'ftp://127.0.0.1:21'}, {proxyUrl:'http://127.0.0.1:7897;calc'}, {proxyBypass:'localhost"bad'}, {contextLimit:999999}, []]) assert.throws(() => store.set(value), /(?:ตัวเลือกการตั้งค่า|รูปแบบการตั้งค่า)ไม่ถูกต้อง/);
     assert.equal(readFileSync(join(directory, 'settings.json'), 'utf8'), before);
     store.set(DEFAULT_SETTINGS); assert.deepEqual(store.get(), DEFAULT_SETTINGS);
     store.set({ compact: false, language: DEFAULT_SETTINGS.language === 'en' ? 'zh-CN' : 'en' });
@@ -633,10 +633,10 @@ test('multi-device sync settings validate, normalize SSH hosts, and keep local-o
     assert.equal(updated.syncPrivacyMode, true);
     assert.equal(updated.syncSharedQuotaPool, true);
 
-    assert.throws(() => store.set({ syncSshHosts: '-oProxyCommand=calc' }), /设置选项无效/);
-    assert.throws(() => store.set({ syncSshHosts: 'nas;rm -rf /' }), /设置选项无效/);
-    assert.throws(() => store.set({ syncDir: 'bad\npath' }), /设置选项无效/);
-    assert.throws(() => store.set({ syncSharedQuotaPool: 'yes' }), /设置选项无效/);
+    assert.throws(() => store.set({ syncSshHosts: '-oProxyCommand=calc' }), /(?:ตัวเลือกการตั้งค่า|รูปแบบการตั้งค่า)ไม่ถูกต้อง/);
+    assert.throws(() => store.set({ syncSshHosts: 'nas;rm -rf /' }), /(?:ตัวเลือกการตั้งค่า|รูปแบบการตั้งค่า)ไม่ถูกต้อง/);
+    assert.throws(() => store.set({ syncDir: 'bad\npath' }), /(?:ตัวเลือกการตั้งค่า|รูปแบบการตั้งค่า)ไม่ถูกต้อง/);
+    assert.throws(() => store.set({ syncSharedQuotaPool: 'yes' }), /(?:ตัวเลือกการตั้งค่า|รูปแบบการตั้งค่า)ไม่ถูกต้อง/);
 
     const exported = exportSettingsPayload(store.get());
     for (const localKey of ['syncEnabled', 'syncDir', 'syncDeviceName', 'syncSshHosts']) {
@@ -763,7 +763,7 @@ test('Beta AI settings default off, validate provider::model refs, and keep outb
       { betaAiTranslateModel: 'bad\u0000model' },
       { betaAiPredictModel: 42 }
     ]) {
-      assert.throws(() => store.set(bad), /设置/, `expected throw for ${JSON.stringify(bad)}`);
+      assert.throws(() => store.set(bad), /(?:ตัวเลือกการตั้งค่า|รูปแบบการตั้งค่า)ไม่ถูกต้อง/, `expected throw for ${JSON.stringify(bad)}`);
     }
     assert.equal(readFileSync(join(dir, 'settings.json'), 'utf8'), before);
 
@@ -859,7 +859,7 @@ test('Issue #135 pasteCollapse settings default safely, clamp finite thresholds 
       { pasteCollapseThreshold: null },
       { pasteCollapseThreshold: true }
     ]) {
-      assert.throws(() => store.set(bad), /设置/, `expected throw for ${JSON.stringify(bad)}`);
+      assert.throws(() => store.set(bad), /(?:ตัวเลือกการตั้งค่า|รูปแบบการตั้งค่า)ไม่ถูกต้อง/, `expected throw for ${JSON.stringify(bad)}`);
     }
     assert.equal(readFileSync(join(dir, 'settings.json'), 'utf8'), before);
 
@@ -1090,7 +1090,7 @@ test('External subagent settings default safely, validate externalCodexEffort, s
       { externalReasoningEffort: 'high' },
       { externalReviewTargets: ['cli::codex'] }
     ]) {
-      assert.throws(() => store.set(bad), /设置/, `expected rejection for ${JSON.stringify(bad)}`);
+      assert.throws(() => store.set(bad), /(?:ตัวเลือกการตั้งค่า|รูปแบบการตั้งค่า)ไม่ถูกต้อง/, `expected rejection for ${JSON.stringify(bad)}`);
     }
     assert.equal(readFileSync(join(dir, 'settings.json'), 'utf8'), before);
 
@@ -1140,7 +1140,7 @@ test('sidebarRunningGroupKeepUnread defaults off, validates booleans, and stays 
       { sidebarRunningGroupKeepUnread: 1 },
       { sidebarRunningGroupKeepUnread: null }
     ]) {
-      assert.throws(() => store.set(bad), /设置/, `expected throw for ${JSON.stringify(bad)}`);
+      assert.throws(() => store.set(bad), /(?:ตัวเลือกการตั้งค่า|รูปแบบการตั้งค่า)ไม่ถูกต้อง/, `expected throw for ${JSON.stringify(bad)}`);
     }
     assert.equal(readFileSync(join(dir, 'settings.json'), 'utf8'), before);
 
@@ -1184,7 +1184,7 @@ test('betaSidebarTitleTranslate defaults off, validates booleans, and stays non-
       { betaSidebarTitleTranslate: 1 },
       { betaSidebarTitleTranslate: null }
     ]) {
-      assert.throws(() => store.set(bad), /设置/, `expected throw for ${JSON.stringify(bad)}`);
+      assert.throws(() => store.set(bad), /(?:ตัวเลือกการตั้งค่า|รูปแบบการตั้งค่า)ไม่ถูกต้อง/, `expected throw for ${JSON.stringify(bad)}`);
     }
     assert.equal(readFileSync(join(dir, 'settings.json'), 'utf8'), before);
 
@@ -1252,7 +1252,7 @@ test('autoAllow settings validate cleanly and keep autoAllow strictly non-portab
       { autoAllowScope: '' },
       { autoAllowScope: 1 }
     ]) {
-      assert.throws(() => store.set(bad), /设置/, `expected throw for ${JSON.stringify(bad)}`);
+      assert.throws(() => store.set(bad), /(?:ตัวเลือกการตั้งค่า|รูปแบบการตั้งค่า)ไม่ถูกต้อง/, `expected throw for ${JSON.stringify(bad)}`);
     }
     assert.equal(readFileSync(join(dir, 'settings.json'), 'utf8'), before);
 
@@ -1316,7 +1316,7 @@ test('Issue #205: progressOrb defaults to true, validates boolean, and round-tri
 
     const before = readFileSync(join(dir, 'settings.json'), 'utf8');
     for (const bad of [{ progressOrb: 'false' }, { progressOrb: 0 }, { progressOrb: null }]) {
-      assert.throws(() => store.set(bad), /设置/);
+      assert.throws(() => store.set(bad), /(?:ตัวเลือกการตั้งค่า|รูปแบบการตั้งค่า)ไม่ถูกต้อง/);
     }
     assert.equal(readFileSync(join(dir, 'settings.json'), 'utf8'), before);
 
@@ -1360,7 +1360,7 @@ test('updateChannel defaults to stable, validates stable|beta, and round-trips a
       { updateChannel: null },
       { updateChannel: 1 }
     ]) {
-      assert.throws(() => store.set(bad), /设置/);
+      assert.throws(() => store.set(bad), /(?:ตัวเลือกการตั้งค่า|รูปแบบการตั้งค่า)ไม่ถูกต้อง/);
     }
     assert.equal(readFileSync(join(dir, 'settings.json'), 'utf8'), before);
 
@@ -1415,7 +1415,7 @@ test('Issue #250: autoSwitchQuotaGroup defaults to any, validates any|active|gem
       { autoSwitchQuotaGroup: null },
       { autoSwitchQuotaGroup: 1 }
     ]) {
-      assert.throws(() => store.set(bad), /设置/);
+      assert.throws(() => store.set(bad), /(?:ตัวเลือกการตั้งค่า|รูปแบบการตั้งค่า)ไม่ถูกต้อง/);
     }
     assert.equal(readFileSync(join(dir, 'settings.json'), 'utf8'), before);
 

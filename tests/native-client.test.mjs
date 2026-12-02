@@ -225,7 +225,7 @@ test('nextBranchTitle localizes fallback title when source conversation has no t
   const source = readFileSync(new URL('../lib/native-client.js', import.meta.url), 'utf8');
   const ctxEn = vm.createContext({ document: { querySelector: () => null } });
   vm.runInContext(source, ctxEn);
-  assert.equal(ctxEn.__agyNativeAdapter.nextBranchTitle('', []), 'Fork conversation (1)');
+  assert.equal(ctxEn.__agyNativeAdapter.nextBranchTitle('', []), 'แชทแยก (1)');
 
   const ctxFr = vm.createContext({
     document: { querySelector: () => null },
@@ -421,7 +421,7 @@ test('message editing rewinds conversation only and preserves attachment and ref
   assert.equal(calls[1][1].items[1], scope); assert.equal(calls[1][1].items.length, 2);
   assert.equal(calls[1][1].media, media);
   assert.equal(calls[1][1].commentOverrides.artifactComments, message.step.artifactComments);
-  await assert.rejects(context.__agyNativeAdapter.editAndResend(element, '  '), /请输入/);
+  await assert.rejects(context.__agyNativeAdapter.editAndResend(element, '  '), /กรุณาป้อนข้อความ/);
   assert.equal(calls.length, 2);
   value.stepHandler.revertToIndex = async () => { throw new Error('failed'); };
   await assert.rejects(context.__agyNativeAdapter.editAndResend(element, 'retry'), /failed/);
@@ -663,7 +663,7 @@ test('context override reaches the native config resolver and restores the defau
   assert.equal(resolved.checkpointConfig.enabled,true);assert.equal(originalConfig.checkpointConfig.maxTokenLimit,undefined);
   context.__agyNativeAdapter.setContextLimit(1000000);assert.equal(context.sjc({}).checkpointConfig.maxTokenLimit,1000000);
   context.__agyNativeAdapter.setContextLimit(0);assert.equal(context.sjc,originalResolve);
-  assert.throws(()=>context.__agyNativeAdapter.setContextLimit(42),/上下文/);
+  assert.throws(()=>context.__agyNativeAdapter.setContextLimit(42),/ขีดจำกัดบริบท/);
 });
 
 test('stage updates compose with context limits, show live updates and fold them before the final answer',()=>{

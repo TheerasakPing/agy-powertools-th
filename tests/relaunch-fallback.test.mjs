@@ -1488,8 +1488,8 @@ test('native-host owns the account switch lock through preflight and relaunch, t
     const getState = () => JSON.parse(readFileSync(accountsPath, 'utf8'));
     const pendingId = getState().pendingSwitch.switchId;
     assert.equal(requests[0].credentialSwitch.switchId, pendingId);
-    assert.match((await rpc(2, 'proxy.relaunch', { force: true })).error, /正在切换账号或重启/);
-    assert.match((await rpc(3, 'accounts.switch', { accountId: 'acct-a' })).error, /正在切换账号或重启/);
+    assert.match((await rpc(2, 'proxy.relaunch', { force: true })).error, /กำลังสลับบัญชีหรือรีสตาร์ต/);
+    assert.match((await rpc(3, 'accounts.switch', { accountId: 'acct-a' })).error, /กำลังสลับบัญชีหรือรีสตาร์ต/);
     assert.equal(getState().pendingSwitch.switchId, pendingId);
     finishVerify({ scheduled: false, confirmed: false, reason: 'relaunch-blocked' });
     assert.match((await firstAttempt).error, /relaunch-blocked/);

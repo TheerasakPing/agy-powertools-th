@@ -442,14 +442,14 @@ test('createProxyFetcher tunnels HTTPS requests through HTTP CONNECT and SOCKS5 
     // 3. Disallowed redirect fails cleanly without invoking direct fallback
     await assert.rejects(
       () => httpFetcher(`https://${targetHost}/redirect`, { redirect: 'error', timeoutMs: 5000 }),
-      /不允许重定向/
+      /ไม่อนุญาตให้เปลี่ยนเส้นทางคำขอ/
     );
     assert.equal(fallbackCalls, 0);
 
     // 4. Redirect to non-HTTPS URL fails cleanly without invoking direct fallback
     await assert.rejects(
       () => httpFetcher(`https://${targetHost}/redirect-http`, { redirect: 'follow', timeoutMs: 5000 }),
-      /仅支持 HTTPS 地址/
+      /รองรับเฉพาะที่อยู่ HTTPS เท่านั้น/
     );
     assert.equal(fallbackCalls, 0);
 

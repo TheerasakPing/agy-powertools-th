@@ -521,7 +521,7 @@ test('custom-i18n.json loads additive user translations safely and slash command
       'Settings': '不应覆盖官方词条',
       'My Custom Skill Description': '我的自定义技能说明'
     }));
-    const pairs = loadCustomI18n(dir);
+    const pairs = loadCustomI18n(dir, 'zh-CN');
     assert.equal(pairs.length, 2);
 
     const document = { nodeType: 9, createTreeWalker: () => ({ nextNode: () => null }), querySelectorAll: () => [] };
@@ -545,7 +545,7 @@ test('custom-i18n.json loads additive user translations safely and slash command
 
     // Array-of-pairs format is also supported
     writeFileSync(join(dir, 'custom-i18n.json'), JSON.stringify([['Array Custom Text', '数组词条']]));
-    assert.deepEqual(loadCustomI18n(dir), [['Array Custom Text', '数组词条']]);
+    assert.deepEqual(loadCustomI18n(dir, 'zh-CN'), [['Array Custom Text', '数组词条']]);
 
     // Issue #94: long skill descriptions up to 2000 chars load and translate cleanly; entries > 2000 chars are rejected
     const skillDesc1000 = ('Long skill description for custom-i18n limit verification. '.repeat(20)).slice(0, 1000);
@@ -560,7 +560,7 @@ test('custom-i18n.json loads additive user translations safely and slash command
       [over2000Key]: '有效值但键超长',
       'valid-key-over-val': over2000Val
     }));
-    const longPairs = loadCustomI18n(dir);
+    const longPairs = loadCustomI18n(dir, 'zh-CN');
     assert.equal(longPairs.length, 2);
     assert.deepEqual(longPairs[0], [skillDesc1000, skillZh1000]);
     assert.deepEqual(longPairs[1], [exact2000Key, exact2000Val]);

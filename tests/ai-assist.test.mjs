@@ -3282,7 +3282,7 @@ test('native-host Beta AI RPCs manage providers, model discovery, tests, transla
     // 7. Legacy secret-vault RPCs are removed
     for (const removedMethod of ['beta.aiSecretStatus', 'beta.aiSaveKey', 'beta.aiClearKey']) {
       const legacyReply = await rpc({ method: removedMethod });
-      assert.equal(legacyReply.error, '不支持的操作');
+      assert.equal(legacyReply.error, 'ไม่รองรับการดำเนินการนี้');
     }
   } finally {
     await stop?.();

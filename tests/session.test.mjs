@@ -59,7 +59,7 @@ test('real database metrics, complete branch boundary, invalid IDs and transcrip
     assert.ok(branch.markdownTranscript.includes(longResponse));assert.ok(branch.markdownTranscript.includes(longOutput));
     assert.ok(!branch.markdownTranscript.includes('second secret request'));
     assert.deepEqual(readFileSync(branch.rawSnapshotPath,'utf8').trim().split('\n').map(JSON.parse),steps.slice(0,3));
-    assert.throws(()=>exportTranscript('fixture',3),/轮次/);assert.throws(()=>exportTranscript('../fixture',1),/源会话/);
+    assert.throws(()=>exportTranscript('fixture',3),/รอบการสนทนา/);assert.throws(()=>exportTranscript('../fixture',1),/ไม่พบแชทต้นทาง/);
     assert.equal(resolveConversationId('../fixture'),'');assert.equal(parseSessionData('missing').turns.length,0);
     assert.equal(parseSessionData('',{strict:true}).conversationId,'');
     const fallbackLogs=join(root,'brain','fallback','.system_generated','logs');mkdirSync(fallbackLogs,{recursive:true});writeFileSync(join(fallbackLogs,'transcript.jsonl'),steps.map(s=>JSON.stringify(s)).join('\n'));

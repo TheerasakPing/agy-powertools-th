@@ -586,7 +586,7 @@ test('an update rolls back when the renderer is healthy but the candidate sideca
       writeFileSync(join(runtime, `${pid}-aced.json`), JSON.stringify({ id: 'agy-powertools', version, port: 45679, token: 'a'.repeat(48) }));
       return waitForRuntime(runtime, version, { timeout: 150, verifyRenderer });
     }
-  }), error => error.rolledBack === true && /新版本未能正常启动/.test(error.message));
+  }), error => error.rolledBack === true && /ไม่สามารถเริ่มต้นเวอร์ชันใหม่ได้ตามปกติ/.test(error.message));
   assert.equal(verifyRenderer.mock.callCount(), 1);
   assert.equal(updateStatus(home).status, 'rolled-back');
   assert.equal(JSON.parse(readFileSync(join(paths.installed, 'plugin.json'), 'utf8')).version, previous.version);

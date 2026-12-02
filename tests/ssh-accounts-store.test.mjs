@@ -306,7 +306,7 @@ test('resolved SSH connections with identical labels keep separate accounts, quo
   assert.equal(first.accounts[0].email, 'first@example.com');
   assert.equal(second.accounts[0].email, 'second@example.com');
   assert.equal(manager.canRecordQuota(two, first.accounts[0].email), false);
-  await assert.rejects(manager.switchAccount(two, first.activeId), /账号不存在/);
+  await assert.rejects(manager.switchAccount(two, first.activeId), /ไม่พบบัญชีนี้/);
   assert.equal(remote.calls.some(c => c.method === 'accountSwitchApply'), false);
 });
 

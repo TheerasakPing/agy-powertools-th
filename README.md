@@ -2,7 +2,7 @@
   <img src="assets/logo.svg" width="72" height="72" alt="โลโก้ Agy Powertools" />
   <h1>Agy Powertools — ฉบับภาษาไทย</h1>
   <p><strong>ส่วนเสริมเพิ่มความสามารถให้ Antigravity 2.0</strong></p>
-  <p>รองรับ 13 ภาษา · สถิติบริบทและการใช้งาน · จัดการบทสนทนา · สลับหลายบัญชี · พร็อกซี · ซิงก์หลายอุปกรณ์ · SSH และ WSL2</p>
+  <p>รองรับ 13 ภาษา / สถิติบริบทและการใช้งาน / จัดการบทสนทนา / สลับหลายบัญชี / พร็อกซี / ซิงก์หลายอุปกรณ์ / SSH และ WSL2</p>
   <p>
     <a href="https://github.com/TheerasakPing/agy-powertools-th/releases"><img src="https://img.shields.io/github/v/release/TheerasakPing/agy-powertools-th?label=รุ่นล่าสุด&color=2563eb" height="20" alt="รุ่นล่าสุด" /></a>
     <a href="https://github.com/TheerasakPing/agy-powertools-th/actions/workflows/ci.yml"><img src="https://img.shields.io/github/actions/workflow/status/TheerasakPing/agy-powertools-th/ci.yml?label=CI" height="20" alt="สถานะ CI" /></a>
@@ -10,7 +10,7 @@
     <img src="https://img.shields.io/badge/Antigravity-2.35.x-0f172a" height="20" alt="Antigravity 2.35.x" />
     <img src="https://img.shields.io/badge/Node.js-%3E%3D22.13-339933" height="20" alt="Node.js >= 22.13" />
   </p>
-  <p><strong>ภาษาไทย</strong> | <a href="README_EN.md">English</a> | <a href="docs/README_ZH_TW.md">繁體中文</a> | <a href="docs/README_FR.md">Français</a> | <a href="docs/README_JA.md">日本語</a> | <a href="docs/README_KO.md">한국어</a></p>
+  <p><strong>ภาษาไทย</strong> | <a href="README_EN.md">English</a> | <a href="docs/README_ZH_TW.md">繁體中文</a> | <a href="docs/README_FR.md">Français</a> | <a href="docs/README_JA.md">日本語</a> | <a href="docs/README_KO.md">한국어</a> | <a href="docs/README_DE.md">Deutsch</a> | <a href="docs/README_ES.md">Español</a> | <a href="docs/README_RU.md">Русский</a> | <a href="docs/README_VI.md">Tiếng Việt</a> | <a href="docs/README_PT_BR.md">Português (BR)</a> | <a href="docs/README_TR.md">Türkçe</a></p>
 </div>
 
 <p align="center">

@@ -31,7 +31,7 @@ import {
 test('vaultTargetFor validates account IDs and rejects invalid or injection-like names', () => {
   assert.equal(vaultTargetFor('acct-123_ab'), 'agy-powertools:account:acct-123_ab');
   for (const bad of ['', '   ', '../etc', 'a b', 'acct:1', 'a"b', 'x'.repeat(65)]) {
-    assert.throws(() => vaultTargetFor(bad), /账号标识/);
+    assert.throws(() => vaultTargetFor(bad), /รหัสบัญชี/);
   }
 });
 
@@ -673,7 +673,7 @@ test('secretTargetFor generates deterministic SHA-256 keys under SECRET_SERVICE 
   assert.notEqual(hostileAcct, vaultTargetFor('acct-1'));
 
   for (const bad of ['', '   ', null, undefined, 123, 'bad\nkey', 'bad\0key', 'x'.repeat(257)]) {
-    assert.throws(() => secretTargetFor(bad), /凭据标识/);
+    assert.throws(() => secretTargetFor(bad), /รหัสระบุข้อมูลรับรอง/);
   }
 });
 
@@ -919,7 +919,7 @@ test('sshHostScope and sshVaultTargetFor isolate hosts without collisions and re
   for (const badHost of ['', '  ', '-oProxyCommand=calc', 'host;id', 'host\nwhoami']) {
     assert.throws(() => sshHostScope(badHost), /SSH/);
   }
-  assert.throws(() => sshVaultTargetFor('myserver', '../bad'), /账号标识/);
+  assert.throws(() => sshVaultTargetFor('myserver', '../bad'), /รหัสบัญชี/);
 });
 
 test('large SSH envelopes round-trip through Windows DPAPI, WSL and Linux with shared email/hash validation', t => {
@@ -1108,7 +1108,7 @@ for (const [name, failure] of policyFailures) {
       exists: false, hash: '', unavailable: true, reason: 'constrained-language', error: info.error
     });
     assert.match(info.error, /ConstrainedLanguage/);
-    assert.match(info.error, /管理员/);
+    assert.match(info.error, /ติดต่อผู้ดูแลระบบ/);
     assert.deepEqual(vault.probe(), { supported: false, backend: 'win32-credman', reason: info.error });
     assert.equal(vault.probe().supported, false);
     assert.deepEqual(vault.saveActiveTo('test-account'), { ok: false, reason: info.reason, error: info.error });

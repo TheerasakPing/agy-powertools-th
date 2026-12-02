@@ -203,7 +203,7 @@ test('Windows default open blocks runnable paths with trailing dots, spaces and 
       exists: () => true,
       stat: () => ({ isDirectory: () => false }),
       spawnProcess() { assert.fail('must not spawn'); }
-    }), /可能直接执行/);
+    }), /ถูกรันโดยตรงบน Windows/);
   }
   for (const path of ['C:/Folder/document.txt', 'C:/Folder/document.txt. ', 'C:document.txt', '\\\\?\\C:\\Folder\\document.txt']) {
     assert.equal(isWindowsRunnableFile(path), false, path);
@@ -589,16 +589,16 @@ test('resolveLocalFilePath and resolveVerifiedLocalFilePath verify non-global IP
     const readmeFragStart = rawReadmeUri.indexOf('#');
     const encodedReadmeUri = `${rawReadmeUri.slice(0, readmeFragStart + 1)}${rawReadmeUri.slice(readmeFragStart + 1).replaceAll('/', '%2F')}%23installation`;
     assert.equal(resolveLocalFilePath(encodedReadmeUri), readmeInHashDir);
-    assert.throws(() => resolveLocalFilePath('https://example.com/a.md'), /仅支持本地文件链接/);
-    assert.throws(() => resolveLocalFilePath('file://evil.example/share/a.md'), /仅支持本机或局域网文件路径/);
-    assert.throws(() => resolveLocalFilePath('file://8.8.8.8/share/a.md', { platform: 'win32' }), /仅支持本机或局域网文件路径/);
-    assert.throws(() => resolveLocalFilePath('file://192.168.1.10/share/a.md', { platform: 'darwin' }), /仅支持本机或局域网文件路径/);
+    assert.throws(() => resolveLocalFilePath('https://example.com/a.md'), /ลิงก์ไฟล์ในเครื่อง/);
+    assert.throws(() => resolveLocalFilePath('file://evil.example/share/a.md'), /เส้นทางไฟล์ในเครื่องนี้หรือเครือข่ายภายใน/);
+    assert.throws(() => resolveLocalFilePath('file://8.8.8.8/share/a.md', { platform: 'win32' }), /เส้นทางไฟล์ในเครื่องนี้หรือเครือข่ายภายใน/);
+    assert.throws(() => resolveLocalFilePath('file://192.168.1.10/share/a.md', { platform: 'darwin' }), /เส้นทางไฟล์ในเครื่องนี้หรือเครือข่ายภายใน/);
     assert.equal(resolveLocalFilePath('file://192.168.1.10/share/%E4%BA%AE%E5%BA%A6%20%E5%AF%B9%E6%AF%94%E5%BA%A6.png', { platform: 'win32' }), '\\\\192.168.1.10\\share\\亮度 对比度.png');
     assert.equal(resolveLocalFilePath('file:////192.168.1.10/share/shot.png', { platform: 'win32' }), '\\\\192.168.1.10\\share\\shot.png');
     assert.equal(resolveLocalFilePath('file://100.64.1.2/media/clip.mp4', { platform: 'win32' }), '\\\\100.64.1.2\\media\\clip.mp4');
     assert.equal(resolveLocalFilePath('file://wsl.localhost/Ubuntu-24.04/home/dev/a.txt', { platform: 'win32' }), '\\\\wsl.localhost\\Ubuntu-24.04\\home\\dev\\a.txt');
     assert.equal(resolveLocalFilePath('file://wsl$/Ubuntu-24.04/home/dev/a.txt', { platform: 'win32' }), '\\\\wsl$\\Ubuntu-24.04\\home\\dev\\a.txt');
-    assert.throws(() => resolveLocalFilePath(''), /文件路径无效/);
+    assert.throws(() => resolveLocalFilePath(''), /เส้นทางไฟล์ไม่ถูกต้อง/);
 
     // Async DNS-before-SMB verification allows any hostname resolving strictly to non-global IPs (custom split-DNS, Tailscale MagicDNS, NetBIOS)
     const dnsCalls = [];
@@ -616,9 +616,9 @@ test('resolveLocalFilePath and resolveVerifiedLocalFilePath verify non-global IP
     assert.equal(await resolveVerifiedLocalFilePath('file://nas/photos/test.png', { platform: 'win32', lookup: fakeLookup }), '\\\\nas\\photos\\test.png');
     assert.equal(await resolveVerifiedLocalFilePath('file://nas.mycompany.com/share/doc.pdf', { platform: 'win32', lookup: fakeLookup }), '\\\\nas.mycompany.com\\share\\doc.pdf');
     assert.equal(await resolveVerifiedLocalFilePath('file://synology.tail1a2b.ts.net/media/a.png', { platform: 'win32', lookup: fakeLookup }), '\\\\synology.tail1a2b.ts.net\\media\\a.png');
-    await assert.rejects(() => resolveVerifiedLocalFilePath('file://evil.example/share/a.md', { platform: 'win32', lookup: fakeLookup }), /仅支持本机或局域网文件路径/);
-    await assert.rejects(() => resolveVerifiedLocalFilePath('file://dual.example/share/a.md', { platform: 'win32', lookup: fakeLookup }), /仅支持本机或局域网文件路径/);
-    await assert.rejects(() => resolveVerifiedLocalFilePath('file://unknown-host/share/a.md', { platform: 'win32', lookup: fakeLookup }), /无法解析局域网主机路径/);
+    await assert.rejects(() => resolveVerifiedLocalFilePath('file://evil.example/share/a.md', { platform: 'win32', lookup: fakeLookup }), /เส้นทางไฟล์ในเครื่องนี้หรือเครือข่ายภายใน/);
+    await assert.rejects(() => resolveVerifiedLocalFilePath('file://dual.example/share/a.md', { platform: 'win32', lookup: fakeLookup }), /เส้นทางไฟล์ในเครื่องนี้หรือเครือข่ายภายใน/);
+    await assert.rejects(() => resolveVerifiedLocalFilePath('file://unknown-host/share/a.md', { platform: 'win32', lookup: fakeLookup }), /ไม่สามารถแปลงเส้นทางโฮสต์ในเครือข่ายภายในได้/);
   } finally {
     rmSync(dir, { recursive: true, force: true });
   }
@@ -697,8 +697,8 @@ test('openLocalFile dispatches platform commands and blocks runnable Windows fil
 
     assert.equal(isWindowsRunnableFile(script), true);
     assert.equal(isWindowsRunnableFile(doc), false);
-    await assert.rejects(() => openLocalFile(pathToFileURL(script).href, { action: 'open', platform: 'win32', spawnProcess: fakeSpawn }), /可能直接执行/);
-    await assert.rejects(() => openLocalFile(pathToFileURL(doc).href, { action: 'delete', spawnProcess: fakeSpawn }), /不支持的文件操作/);
+    await assert.rejects(() => openLocalFile(pathToFileURL(script).href, { action: 'open', platform: 'win32', spawnProcess: fakeSpawn }), /ถูกรันโดยตรงบน Windows/);
+    await assert.rejects(() => openLocalFile(pathToFileURL(doc).href, { action: 'delete', spawnProcess: fakeSpawn }), /ไม่รองรับการดำเนินการกับไฟล์นี้/);
   } finally {
     rmSync(dir, { recursive: true, force: true });
   }
@@ -884,8 +884,8 @@ test('readLocalFileForAttach returns base64 media for images/PDFs, mentions for 
     assert.equal(dirRes.kind, 'directory');
     assert.equal(dirRes.isDirectory, true);
 
-    await assert.rejects(() => readLocalFileForAttach(pathToFileURL(join(dir, 'missing.png')).href), /不存在/);
-    await assert.rejects(() => readLocalFileForAttach('https://example.com/a.png'), /仅支持本地文件/);
+    await assert.rejects(() => readLocalFileForAttach(pathToFileURL(join(dir, 'missing.png')).href), /ไม่พบไฟล์หรือโฟลเดอร์/);
+    await assert.rejects(() => readLocalFileForAttach('https://example.com/a.png'), /ลิงก์ไฟล์ในเครื่อง/);
   } finally {
     rmSync(dir, { recursive: true, force: true });
   }
@@ -1079,7 +1079,7 @@ test('parseFileUriAnchor, discoverOpenWithApps, and openFileWithApp detect insta
         stat: () => ({ isDirectory: () => false }),
         spawnProcess: fakeSpawn
       }),
-      /未在本机检测到/
+      /ไม่พบแอปพลิเคชันที่เลือกในเครื่องนี้/
     );
 
     // Windows .cmd fallback blocks shell metacharacters (&, |, %, etc.) to prevent cmd.exe injection
@@ -1099,7 +1099,7 @@ test('parseFileUriAnchor, discoverOpenWithApps, and openFileWithApp detect insta
         stat: () => ({ isDirectory: () => false }),
         spawnProcess: fakeSpawn
       }),
-      /敏感字符/
+      /อักขระที่อาจเป็นอันตรายต่อไฟล์ Batch/
     );
   } finally {
     rmSync(dir, { recursive: true, force: true });

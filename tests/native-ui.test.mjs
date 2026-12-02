@@ -65,7 +65,7 @@ test('already-loaded injection initializes without waiting and disposes cleanly'
 
 function fontPage(initial = {}) {
   const p = page(true), properties = new Map(), writes = [];
-  let env, stored = { enabled: true, customFont: '', ...initial };
+  let env, stored = { enabled: true, language: 'zh-CN', customFont: '', ...initial };
   p.document.documentElement.style = { setProperty: (k, v) => properties.set(k, v), removeProperty: k => properties.delete(k) };
   const create = p.document.createElement;
   p.document.createElement = tag => {

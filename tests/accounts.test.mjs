@@ -178,8 +178,8 @@ test('createAccountsStore strips legacy preview seeds, syncs real avatars/profil
     // Disable beta -> blocks BOTH manual and auto switching
     store.setDisabled(betaAcct.id, true);
     assert.equal(store.pickAutoSwitch('gemini').candidate, null);
-    assert.throws(() => store.switchAccount(betaAcct.id), /禁用/);
-    assert.throws(() => store.switchAccount(betaAcct.id, { auto: true }), /禁用/);
+    assert.throws(() => store.switchAccount(betaAcct.id), /ปิดใช้งาน/);
+    assert.throws(() => store.switchAccount(betaAcct.id, { auto: true }), /ปิดใช้งาน/);
 
     // refreshLocalQuotas updates expired reset windows on inactive accounts without dropping active data
     clock += 4_000_000;
@@ -202,12 +202,12 @@ test('createAccountsStore strips legacy preview seeds, syncs real avatars/profil
     assert.equal(store.pickAutoSwitch('gemini').candidate.id, betaAcct.id);
     store.switchAccount(betaAcct.id, { auto: true });
     assert.ok(store.pickAutoSwitch('gemini').cooldownRemainingMs > 0);
-    assert.throws(() => store.switchAccount(alphaAcct.id, { auto: true }), /冷却/);
+    assert.throws(() => store.switchAccount(alphaAcct.id, { auto: true }), /พักช่วงก่อนสลับบัญชีอัตโนมัติ/);
 
     // Duplicate credential hash detection rejects switching into a clobbered slot and marks hasCredential false
     vault.slots.set(`agy-powertools:account:${alphaAcct.id}`, 'token-B');
     store.syncActive({ email: 'beta@example.com', name: 'Beta User' });
-    assert.throws(() => store.switchAccount(alphaAcct.id), /重新登录/);
+    assert.throws(() => store.switchAccount(alphaAcct.id), /เข้าสู่ระบบบัญชีนั้นอีกครั้ง/);
     assert.equal(store.list().accounts.find(a => a.id === alphaAcct.id).hasCredential, false);
 
     // Migrated account without stored credHash whose vault slot matches active hash is flagged immediately on syncActive
@@ -220,7 +220,7 @@ test('createAccountsStore strips legacy preview seeds, syncs real avatars/profil
     assert.equal(store.list().accounts.find(a => a.id === alphaAcct.id).hasCredential, false);
 
     // Cannot remove active account; removing inactive cleans vault slot too
-    assert.throws(() => store.removeAccount(betaAcct.id), /切换/);
+    assert.throws(() => store.removeAccount(betaAcct.id), /กรุณาสลับไปยังบัญชีอื่นก่อนลบบัญชีนี้/);
     store.removeAccount(alphaAcct.id);
     assert.equal(vault.hasSaved(alphaAcct.id), false);
     assert.equal(store.list().accounts.length, 1);
@@ -1253,7 +1253,7 @@ test('createAccountsStore blocks cross-account credential clobbering on email mi
     assert.equal(check.valid, 0);
     assert.equal(check.invalid, 1);
     assert.equal(check.account.hasCredential, false);
-    assert.throws(() => store.switchAccount(betaId), /不一致|重新登录/);
+    assert.throws(() => store.switchAccount(betaId), /ไม่ตรงกับบัญชี|เข้าสู่ระบบบัญชีนั้นอีกครั้ง/);
 
     // 5. prepareAdd does not deadlock when active keyring already mismatches displayed account
     slots.set('gemini:antigravity', makeToken('alpha@example.com', 4));
@@ -2356,14 +2356,14 @@ test('createAccountsStore blocks chimera refreshHash collisions, self-heals swit
     slots.set('gemini:antigravity', makeToken('alpha@example.com', 'at-b1', 'rt-new'));
     assert.throws(
       () => store.completeAdd({ email: 'beta@example.com', prevEmail: 'alpha@example.com', prevCredHash: prep.prevCredHash, prevRefreshHash: prep.prevRefreshHash }),
-      /混合登录凭据/
+      /ข้อมูลรับรองจากการเข้าสู่ระบบที่ไม่ตรงกัน/
     );
 
     // Chimera #3 in completeAdd: id_token_email says beta, but refresh_token is still rt-alpha
     slots.set('gemini:antigravity', makeToken('beta@example.com', 'at-b2', 'rt-alpha'));
     assert.throws(
       () => store.completeAdd({ email: 'beta@example.com', prevEmail: 'alpha@example.com', prevCredHash: prep.prevCredHash, prevRefreshHash: prep.prevRefreshHash }),
-      /刷新令牌/
+      /Refresh Token ของบัญชีเดิม/
     );
 
     // Clean beta login succeeds
@@ -2394,7 +2394,7 @@ test('createAccountsStore blocks chimera refreshHash collisions, self-heals swit
     // refreshCredentials MUST NOT falsely flip the quarantined/poisoned beta slot back to hasCredential: true
     const afterRefresh = store.refreshCredentials();
     assert.equal(afterRefresh.accounts.find(a => a.id === betaId).hasCredential, false);
-    assert.throws(() => store.switchAccount(betaId), /隔离|失效|串号|重新登录/);
+    assert.throws(() => store.switchAccount(betaId), /ถูกแยกกักไว้|เข้าสู่ระบบบัญชีนั้นอีกครั้ง/);
     // syncActive alone CANNOT clear quarantine on beta even with a new token (must come from fresh completeAdd with matching UI email + new refreshHash)
     slots.set('gemini:antigravity', makeToken('beta@example.com', 'at-b4', 'rt-beta-fresh'));
     const blockedSyncRecover = store.syncActive({ email: 'beta@example.com', name: 'Beta' });
@@ -2406,12 +2406,12 @@ test('createAccountsStore blocks chimera refreshHash collisions, self-heals swit
     slots.set('gemini:antigravity', makeToken('beta@example.com', 'at-b-same-rt', 'rt-beta'));
     assert.throws(
       () => store.completeAdd({ email: 'beta@example.com', prevEmail: 'alpha@example.com', prevCredHash: 'H_old' }),
-      /重新登录/
+      /กรุณาเข้าสู่ระบบอีกครั้ง/
     );
     slots.set('gemini:antigravity', makeToken('beta@example.com', 'at-b4', 'rt-beta-fresh'));
     assert.throws(
       () => store.completeAdd({ email: 'alpha@example.com', prevEmail: 'alpha@example.com', prevCredHash: 'H_old' }),
-      /重新登录/
+      /กรุณาเข้าสู่ระบบอีกครั้ง/
     );
     // Fresh completeAdd with matching UI email + new hash + new refreshHash clears quarantine cleanly
     const recoveredAdd = store.completeAdd({ email: 'beta@example.com', prevEmail: 'alpha@example.com', prevCredHash: 'H_old', triggerRelaunch: false });
@@ -2430,7 +2430,7 @@ test('createAccountsStore blocks chimera refreshHash collisions, self-heals swit
     assert.equal(dupRf.valid, 0);
     assert.equal(dupRf.invalid, 1);
     assert.equal(dupRf.account.hasCredential, false);
-    assert.throws(() => store.switchAccount(alphaId), /重复|重新登录/);
+    assert.throws(() => store.switchAccount(alphaId), /เข้าสู่ระบบบัญชีนั้นอีกครั้ง/);
 
     // Mismatch during prepareAdd does NOT auto-backup into ownerAcct's slot (prevents chimera contamination)
     slots.set(`agy-powertools:account:${alphaId}`, makeToken('alpha@example.com', 'at-a-clean', 'rt-alpha'));
@@ -2486,8 +2486,8 @@ test('createAccountsStore blocks chimera refreshHash collisions, self-heals swit
     assert.equal(existsSync(winScopePath), true, 'scope file stays untouched until worker post-exit');
 
     // Concurrent switch and prepareAdd are rejected while pendingSwitch is live on native Windows
-    assert.throws(() => winStore.switchAccount(wAlphaId, { triggerRelaunch: true }), /正在切换账号/);
-    assert.throws(() => winStore.prepareAdd(), /正在切换账号/);
+    assert.throws(() => winStore.switchAccount(wAlphaId, { triggerRelaunch: true }), /กำลังสลับบัญชี/);
+    assert.throws(() => winStore.prepareAdd(), /กำลังสลับบัญชี/);
 
     // Worker ACK with failedSwitchId clears pendingSwitch cleanly WITHOUT quarantining target slot
     writeFileSync(join(winDir, 'relaunch-ack.json'), JSON.stringify({
@@ -2505,8 +2505,8 @@ test('createAccountsStore blocks chimera refreshHash collisions, self-heals swit
     // Blocked or disabled relaunch on native Windows throws without live restoreInPlace(), leaves active cred & scope untouched, and clears pendingSwitch
     nextRelaunchRes = { scheduled: false, manualRestartRequired: true, reason: 'relaunch-blocked' };
     restoreCalls = 0;
-    await assert.rejects(() => winStore.switchAccount(wAlphaId, { triggerRelaunch: true }), /未执行凭据切换/);
-    assert.throws(() => winStore.switchAccount(wAlphaId, { triggerRelaunch: false }), /未执行凭据切换/);
+    await assert.rejects(() => winStore.switchAccount(wAlphaId, { triggerRelaunch: true }), /ไม่ได้สลับข้อมูลรับรอง/);
+    assert.throws(() => winStore.switchAccount(wAlphaId, { triggerRelaunch: false }), /ไม่ได้สลับข้อมูลรับรอง/);
     assert.equal(restoreCalls, 0, 'blocked native Windows switch must NEVER fall back to live restoreInPlace');
     assert.equal(parseMeta(slots.get('gemini:antigravity')).email, 'beta@example.com');
     assert.equal(existsSync(winScopePath), true, 'blocked native Windows switch must leave scope file untouched');
@@ -5266,7 +5266,7 @@ test('Windows switch distinguishes worker readiness, reload drift, temporary vau
       }
     });
     unavailable = true;
-    assert.throws(() => store.switchAccount(b.id), /暂时无法读取/);
+    assert.throws(() => store.switchAccount(b.id), /ไม่สามารถอ่านข้อมูลรับรองบัญชี/);
     assert.equal(store.list().accounts.find(v => v.id === b.id).hasCredential, true);
     unavailable = false;
     failLaunch = true;
@@ -5298,7 +5298,7 @@ test('Windows switch distinguishes worker readiness, reload drift, temporary vau
     assert.equal(cached.switchPending, undefined);
     assert.equal(cached.manualSwitchConfirmed, undefined);
     assert.equal(backups.length, backupsBefore);
-    assert.throws(() => store.switchAccount(b.id, { auto: true }), /冷却中/);
+    assert.throws(() => store.switchAccount(b.id, { auto: true }), /พักช่วงก่อนสลับบัญชีอัตโนมัติ/);
 
     await store.switchAccount(b.id);
     active = { ...b, hash: 'bbbbbbbbbbb1' }; // Legitimate access-token rotation preserves the account owner.

@@ -139,7 +139,7 @@ test('non-timeout health errors do not trigger renderer verification', async t =
   const { directory } = runtimeFixture(t);
   t.mock.method(globalThis, 'fetch', async () => { throw Error('Connection refused'); });
   const verifyRenderer = t.mock.fn(async () => rendererReady);
-  await assert.rejects(waitForRuntime(directory, version, { timeout: 100, verifyRenderer }), /新版本未能正常启动/);
+  await assert.rejects(waitForRuntime(directory, version, { timeout: 100, verifyRenderer }), /ไม่สามารถเริ่มต้นเวอร์ชันใหม่ได้ตามปกติ/);
   assert.equal(verifyRenderer.mock.callCount(), 0);
 });
 
@@ -161,7 +161,7 @@ test('a verified renderer cannot rescue a sidecar that exits during verification
     assert.equal(JSON.parse(readFileSync(file, 'utf8')).token, token);
     return rendererReady;
   });
-  await assert.rejects(waitForRuntime(directory, version, { timeout: 400, verifyRenderer }), /新版本未能正常启动/);
+  await assert.rejects(waitForRuntime(directory, version, { timeout: 400, verifyRenderer }), /ไม่สามารถเริ่มต้นเวอร์ชันใหม่ได้ตามปกติ/);
   assert.equal(verifyRenderer.mock.callCount(), 1);
 });
 
@@ -172,7 +172,7 @@ test('runtime identity must still match after the renderer probe', async t => {
     writeFileSync(file, JSON.stringify({ ...record, token: 'b'.repeat(48) }));
     return rendererReady;
   });
-  await assert.rejects(waitForRuntime(directory, version, { timeout: 100, verifyRenderer }), /新版本未能正常启动/);
+  await assert.rejects(waitForRuntime(directory, version, { timeout: 100, verifyRenderer }), /ไม่สามารถเริ่มต้นเวอร์ชันใหม่ได้ตามปกติ/);
   assert.equal(verifyRenderer.mock.callCount(), 1);
 });
 

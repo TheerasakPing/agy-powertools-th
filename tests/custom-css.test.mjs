@@ -614,7 +614,7 @@ test('native-host customCss.get/set RPCs work even when disabled and hot-reload 
 
     for (const [index, css] of [undefined, null, 123, {}, false].entries()) {
       const invalid = await invokeRpc(10 + index, { method: 'customCss.set', css });
-      assert.equal(invalid.error, 'Custom CSS must be a string');
+      assert.equal(invalid.error, 'ข้อมูล Custom CSS ต้องเป็นข้อความ');
       assert.equal(readFileSync(join(tmp.dir, 'custom.css'), 'utf8'), rule1);
     }
 

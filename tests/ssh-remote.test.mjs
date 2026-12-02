@@ -120,13 +120,13 @@ test('resolveSshWindowConfig and resolveRemotePosixPath resolve metadata and POS
 
     assert.deepEqual(resolveSshWindowConfig('homelab', { userDataDir: dir }), { host: 'homelab', configFile: customCfgA });
     assert.deepEqual(resolveSshWindowConfig('backup', { userDataDir: dir }), { host: 'backup', configFile: customCfgB });
-    assert.throws(() => resolveSshWindowConfig('backup', { userDataDir: dir, liveWindow: true }), /尚未确认/);
-    assert.throws(() => resolveSshWindowConfig('missing-cfg', { userDataDir: dir }), /配置文件/);
-    assert.throws(() => resolveSshWindowConfig('evil', { userDataDir: dir }), /配置文件/);
+    assert.throws(() => resolveSshWindowConfig('backup', { userDataDir: dir, liveWindow: true }), /ยังไม่สามารถยืนยันการตั้งค่า/);
+    assert.throws(() => resolveSshWindowConfig('missing-cfg', { userDataDir: dir }), /ไฟล์กำหนดค่า SSH/);
+    assert.throws(() => resolveSshWindowConfig('evil', { userDataDir: dir }), /ไฟล์กำหนดค่า SSH/);
     writeFileSync(join(dir, 'ssh_windows.json'), JSON.stringify({ windows: [
       { host: 'shared', configFile: customCfgA }, { host: 'shared', configFile: customCfgB }
     ] }));
-    assert.throws(() => resolveSshWindowConfig('shared', { userDataDir: dir }), /相同主机别名/);
+    assert.throws(() => resolveSshWindowConfig('shared', { userDataDir: dir }), /ชื่อโฮสต์เดียวกัน/);
     assert.deepEqual(resolveSshWindowConfig({ host: 'shared', configFile: customCfgB }, { userDataDir: dir }), { host: 'shared', configFile: customCfgB });
 
     assert.equal(resolveRemotePosixPath('file:///data/projects/a%20b.gd#L10'), '/data/projects/a b.gd');
