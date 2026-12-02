@@ -7,8 +7,8 @@ import{loadCustomI18n}from'../lib/native-host.mjs';
 
 test('Beta AI uses Thai when the runtime does not provide a language',()=>{
  const source=readFileSync('lib/native-beta-ai.js','utf8');
- assert.match(source,/language:\\s*typeof raw\\.language === 'string' && raw\\.language\\.trim\\(\\) \\? raw\\.language\\.trim\\(\\) : 'th'/);
- assert.doesNotMatch(source,/language:\\s*typeof raw\\.language[\\s\\S]{0,160}: 'zh-CN'/);
+ assert.match(source,/language:\s*typeof raw\.language === 'string' && raw\.language\.trim\(\) \? raw\.language\.trim\(\) : 'th'/);
+ assert.doesNotMatch(source,/language:\s*typeof raw\.language[\s\S]{0,160}: 'zh-CN'/);
 });
 test('native settings translations preserve product names and English input terminology',()=>{
  const document={nodeType:9,createTreeWalker:()=>({nextNode:()=>null}),querySelectorAll:()=>[]};
