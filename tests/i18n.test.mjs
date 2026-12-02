@@ -5,6 +5,12 @@ import{formatRelativeTime,formatResetCountdown}from'../lib/account-helpers.mjs';
 import{createSettingsStore}from'../lib/settings.mjs';
 import{loadCustomI18n}from'../lib/native-host.mjs';
 
+test('Native host runtime errors use Thai copy for fork-owned messages',()=>{
+ const source=readFileSync('lib/native-host.mjs','utf8');
+ for(const message of ['ไม่รองรับการตั้งค่าซิงก์หลายอุปกรณ์ในหน้าต่าง SSH ระยะไกล','จำเป็นต้องระบุ sessionId','จำเป็นต้องระบุข้อความ prompt','ส่งข้อความไปยังเอเจนต์ย่อยไม่สำเร็จ','ไม่รองรับการลบเซสชัน','ปิดการแปลกิจกรรมอยู่']) assert.ok(source.includes(message),message);
+ assert.doesNotMatch(source,/Multi-device sync configuration is not supported in remote SSH windows|Activity translation is disabled|Failed to send message to subagent/);
+});
+
 test('Beta AI uses Thai when the runtime does not provide a language',()=>{
  const source=readFileSync('lib/native-beta-ai.js','utf8');
  assert.match(source,/language:\s*typeof raw\.language === 'string' && raw\.language\.trim\(\) \? raw\.language\.trim\(\) : 'th'/);
