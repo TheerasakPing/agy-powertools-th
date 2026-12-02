@@ -10,6 +10,7 @@ import {
   COMPOSER_INDICATOR_TONES,
   createSettingsStore,
   CURRENCIES,
+  DEFAULT_LANGUAGE,
   DEFAULT_SETTINGS,
   detectSystemLanguage,
   exportSettingsPayload,
@@ -223,6 +224,10 @@ test('settings persist, merge safely, and reject unknown options without changin
     assert.deepEqual(store.reset(), DEFAULT_SETTINGS);
     assert.deepEqual(store.get(), DEFAULT_SETTINGS);
   } finally { rmSync(directory, { recursive: true, force: true }); }
+});
+
+test('Thai is the first-run default while explicit system locale detection remains available', () => {
+  assert.equal(DEFAULT_LANGUAGE, 'th');
 });
 
 test('detectSystemLanguage selects zh-CN, zh-TW, or en across BCP-47 and POSIX underscore locales (Issue #69)', () => {
